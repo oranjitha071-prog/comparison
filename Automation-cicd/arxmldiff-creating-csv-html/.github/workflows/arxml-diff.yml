@@ -1,0 +1,70 @@
+name: ARXML Diff
+
+on:
+  pull_request:
+    paths:
+      - "**/*.arxml"
+  workflow_dispatch: {}
+
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+
+    steps:
+      # -------------------------------
+      # 1) Checkout PR HEAD (Folder B)
+      # -------------------------------
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: head
+
+      # -------------------------------------
+      # 2) Checkout BASE branch (Folder A)
+      # -------------------------------------
+      - name: Checkout Base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
+          path: base
+
+      # ---------------------------
+      # 3) Setup Python
+      # ---------------------------
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install P-----------------------------------OLDER_A: folder_A
+          FOLDER_B: folder_B
+          OUTPUT_DIR: output
+        run: |
+          python tools/arxml_diff.py
+
+      # ------------------------ure you want
+      # -----------------------------------------
+      - name: Upload ARXML Diff Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arxml_diff_output
+          path: |
+            output/arxml_diff.xlsx
+            output/html/**
+          retention-days: 30ython Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install openpyxl
+
+      # -----------------------------------------
+      # 4) Prepare folders EXACTLY like your local
+      # -----------------------------------------
+      - name: Prepare ARXML folder structure
+        run: |
+          mkdir -p folder_A folder_B
+          rsync -a base/ folder_A/
+          rsync -a head/ folder_B/
+
+ 
